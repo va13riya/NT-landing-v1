@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroTemple — Sound Healing for the Modern Mind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.15);
+    --glass-blur: 16px;
+    --accent: #a78bfa;
+  }
+
+  html { scroll-behavior: smooth; }
+  * { scroll-margin-top: 80px; }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  .font-heading { font-family: 'Instrument Serif', serif; font-style: italic; }
+
+  /* LIQUID GLASS */
+  .liquid-glass {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.35) 0%,
+      rgba(255,255,255,0.08) 25%,
+      rgba(255,255,255,0) 50%,
+      rgba(255,255,255,0.08) 75%,
+      rgba(255,255,255,0.35) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .liquid-glass-strong {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass-strong::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.5) 0%,
+      rgba(255,255,255,0.1) 25%,
+      rgba(255,255,255,0) 50%,
+      rgba(255,255,255,0.1) 75%,
+      rgba(255,255,255,0.5) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: fixed;
+    top: 16px;
+    left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 40px;
+    transition: transform 0.28s ease;
+  }
+  .navbar.nav-hidden { transform: translateY(-140%); }
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+  .nav-logo img {
+    display: block;
+    width: clamp(132px, 14vw, 200px);
+    height: auto;
+    filter: drop-shadow(0 0 10px rgba(0,0,0,0.45));
+  }
+  .nav-cta {
+    background: #0d0d16;
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 22px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: #151524; }
+
+  /* VIDEO BG PLACEHOLDER */
+  .video-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-placeholder {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, #0a0a18 0%, #000 100%);
+  }
+  .grain-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .fade-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 200px;
+    background: linear-gradient(to bottom, #000, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .fade-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 220px;
+    background: linear-gradient(to top, #000, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    padding: 140px 24px 80px;
+    overflow: visible;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 100% 80% at 50% 40%,
+      #080818 0%, #040408 60%, #000 100%);
+  }
+  /* Subtle animated glow */
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(100,80,200,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    animation: pulse-glow 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; transform: translate(-50%,-55%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-55%) scale(1.15); }
+  }
+
+  .hero-content { position: relative; z-index: 5; max-width: 800px; }
+  .hero-logo {
+    display: block;
+    width: clamp(140px, 20vw, 260px);
+    height: auto;
+    margin: 0 auto 20px;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.4));
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 6px 16px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    color: #fff;
+    margin-bottom: 24px;
+    text-wrap: balance;
+  }
+  .hero h2 {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 400;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.3;
+    margin-bottom: 18px;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.45);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0 auto 40px;
+    text-wrap: pretty;
+  }
+  .btn-group { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    border-radius: 9999px;
+    padding: 14px 28px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  /* NEON BUTTON */
+  .btn-neon {
+    background: #0d0d16;
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(59, 130, 246, 0.22) !important;
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.07);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+  }
+  .btn-neon::before {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 12.5%;
+    width: 75%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(99, 160, 255, 0.85), transparent);
+    opacity: 0.75;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .btn-neon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12.5%;
+    width: 75%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(99, 160, 255, 0.95), transparent);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .btn-neon:hover {
+    border-color: rgba(59, 130, 246, 0.42) !important;
+    box-shadow: 0 0 36px rgba(59, 130, 246, 0.16);
+    background: #151524;
+  }
+  .btn-neon:hover::before { opacity: 0.22; }
+  .btn-neon:hover::after  { opacity: 1; }
+  .btn-secondary {
+    background: #fff;
+    color: #000;
+    border-radius: 9999px;
+    padding: 14px 28px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.02em;
+    transition: opacity 0.2s;
+  }
+  .btn-secondary:hover { opacity: 0.88; }
+  .hero-footnote {
+    margin-top: 16px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* VIDEO SECTION */
+  .section-video {
+    position: relative;
+    overflow: hidden;
+  }
+  .section-inner {
+    position: relative;
+    z-index: 5;
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 120px 24px;
+  }
+
+  /* SECTION HEADINGS */
+  .section-heading {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 0.92;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+  .section-body {
+    font-size: 0.92rem;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    line-height: 1.75;
+    max-width: 600px;
+    margin: 0 auto;
+    text-wrap: pretty;
+  }
+
+  /* EXPERIENCE */
+  .experience {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .exp-card {
+    border-radius: 20px;
+    padding: 36px 32px;
+  }
+  .exp-card-num {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 3rem;
+    color: rgba(255,255,255,0.12);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .exp-card-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.45rem;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  .exp-card-body {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ARCHITECTURE BENTO */
+  .arch-bento-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 56px;
+  }
+  @media (min-width: 900px) { .arch-bento-grid { grid-template-columns: repeat(3, 1fr); } }
+  .arch-bento-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(13,13,22,0.92);
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+  .arch-bento-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 16px 28px rgba(0,0,0,0.26);
+  }
+  .arch-bento-card--span-2 { grid-column: span 1; }
+  @media (min-width: 900px) { .arch-bento-card--span-2 { grid-column: span 2; } }
+  .arch-bento-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    background-image: radial-gradient(circle at center, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 5px 5px;
+    pointer-events: none;
+  }
+  .arch-bento-card:hover .arch-bento-pattern,
+  .arch-bento-card.is-active .arch-bento-pattern { opacity: 1; }
+  .arch-bento-body { position: relative; z-index: 1; }
+  .arch-bento-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .arch-bento-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.86);
+    font-size: 14px;
+  }
+  .arch-bento-status {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.62);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    padding: 5px 8px;
+    white-space: nowrap;
+  }
+  .arch-bento-title {
+    font-size: 1rem;
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    margin-bottom: 8px;
+  }
+  .arch-bento-meta {
+    margin-left: 7px;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.48);
+    font-weight: 400;
+  }
+  .arch-bento-desc {
+    font-size: 0.84rem;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  .arch-bento-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .arch-bento-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .arch-bento-tag {
+    font-size: 0.66rem;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.08);
+    border-radius: 7px;
+    padding: 4px 7px;
+  }
+  .arch-bento-cta {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.58);
+    opacity: 0;
+    transition: opacity 0.24s ease;
+    white-space: nowrap;
+  }
+  .arch-bento-card:hover .arch-bento-cta,
+  .arch-bento-card.is-active .arch-bento-cta { opacity: 1; }
+
+  /* LOGO STRIP */
+  .logo-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-top: 56px;
+    padding: 32px 24px;
+    border-radius: 20px;
+  }
+  .logo-strip img {
+    height: 28px;
+    width: auto;
+    opacity: 0.45;
+    filter: brightness(10) saturate(0);
+    transition: opacity 0.3s;
+    object-fit: contain;
+  }
+  .logo-strip img:hover { opacity: 0.8; }
+  .logo-strip .logo-text {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* ARCHITECTS */
+  .architects {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-top: 60px;
+  }
+  @media (min-width: 768px) { .arch-grid { grid-template-columns: 1fr 1fr; } }
+  .arch-card {
+    border-radius: 24px;
+    overflow: hidden;
+    background: #0d0d16 !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+  }
+  .arch-photo {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    filter: grayscale(15%) contrast(1.05);
+  }
+  .arch-photo-placeholder {
+    width: 100%;
+    height: 340px;
+    background: linear-gradient(135deg, #0d0d18 0%, #1a1a2e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.15);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .arch-info { padding: 32px; }
+  .arch-role {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .arch-name {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.8rem;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  .arch-bio {
+    font-size: 0.855rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.75;
+    font-weight: 300;
+  }
+
+  /* PHOTOS STRIP */
+  .photo-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 24px 24px;
+    scrollbar-width: none;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .photo-strip::-webkit-scrollbar { display: none; }
+  .photo-strip img {
+    height: 220px;
+    width: auto;
+    border-radius: 16px;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.05);
+    flex-shrink: 0;
+    opacity: 0.75;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .test-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 60px;
+  }
+  @media (min-width: 768px) { .test-grid { grid-template-columns: repeat(3, 1fr); } }
+  .test-card {
+    border-radius: 20px;
+    padding: 32px;
+  }
+  .test-quote {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.82);
+    line-height: 1.55;
+    margin-bottom: 24px;
+  }
+  .test-author { font-size: 0.8rem; color: rgba(255,255,255,0.4); font-weight: 400; }
+
+  /* PRICING */
+  .pricing-section {
+    padding: 100px 24px;
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .pricing-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 48px;
+    margin-top: 40px;
+  }
+  /* GLOWING SHADOW — pricing card */
+  @property --glow-hue {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  @property --glow-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @property --glow-spark-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .pricing-glow-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Soft ambient glow — very subtle, just adds depth */
+  .pricing-glow-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    background: conic-gradient(
+      from var(--glow-angle),
+      hsl(calc(var(--glow-hue) * 1deg) 80% 55%),
+      hsl(calc((var(--glow-hue) + 90) * 1deg) 80% 55%),
+      hsl(calc((var(--glow-hue) + 180) * 1deg) 80% 55%),
+      hsl(calc((var(--glow-hue) + 270) * 1deg) 80% 55%),
+      hsl(calc(var(--glow-hue) * 1deg) 80% 55%)
+    );
+    filter: blur(16px);
+    opacity: 0.2;
+    z-index: 0;
+    animation: glow-hue-anim 10s linear infinite,
+               glow-spin 10s linear infinite;
+  }
+
+  /* Traveling spark along the border */
+  .pricing-glow-wrap::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 30px;
+    background: conic-gradient(
+      from var(--glow-spark-angle),
+      transparent 0deg,
+      transparent 330deg,
+      hsl(calc(var(--glow-hue) * 1deg) 80% 55%) 346deg,
+      hsl(calc(var(--glow-hue) * 1deg) 80% 72%) 355deg,
+      rgba(255,255,255,0.6) 358deg,
+      transparent 360deg
+    );
+    filter: blur(4px);
+    opacity: 0.45;
+    z-index: 0;
+    animation: glow-hue-anim 10s linear infinite,
+               glow-spark-spin 14s linear infinite;
+  }
+
+  @keyframes glow-hue-anim {
+    from { --glow-hue: 0; }
+    to   { --glow-hue: 360; }
+  }
+  @keyframes glow-spin {
+    from { --glow-angle: 0deg; }
+    to   { --glow-angle: 360deg; }
+  }
+  @keyframes glow-spark-spin {
+    from { --glow-spark-angle: 0deg; }
+    to   { --glow-spark-angle: 360deg; }
+  }
+  /* Shimmer separator */
+  .globe-divider {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    margin: 28px auto 24px;
+    gap: 0;
+  }
+  .globe-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.12));
+  }
+  .globe-divider-line:last-child {
+    background: linear-gradient(to left, transparent, rgba(255,255,255,0.12));
+  }
+  .globe-divider-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px 2px rgba(180,140,255,0.5), 0 0 12px 4px rgba(120,80,220,0.25);
+    animation: dot-shimmer 2.8s ease-in-out infinite;
+    flex-shrink: 0;
+    margin: 0 10px;
+  }
+  @keyframes dot-shimmer {
+    0%,100% { opacity: 0.55; box-shadow: 0 0 5px 2px rgba(180,140,255,0.4), 0 0 10px 3px rgba(120,80,220,0.18); }
+    50%      { opacity: 1;    box-shadow: 0 0 10px 4px rgba(200,160,255,0.75), 0 0 20px 8px rgba(140,90,240,0.35); }
+  }
+
+  .pricing-card {
+    border-radius: 28px;
+    padding: 48px 40px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+    background: #0d0d16 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .pricing-globe-wrap {
+    flex-shrink: 0;
+    width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 32px;
+  }
+  #pricing-globe {
+    width: 460px;
+    height: 460px;
+    display: block;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .globe-pulse-dot {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    translate: -50% -50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .globe-pulse-dot span {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 8px; height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.7);
+  }
+  .globe-pulse-dot em, .globe-pulse-dot i {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 50%;
+    opacity: 0;
+    font-style: normal;
+  }
+  .globe-pulse-dot em { animation: gpulse 2.4s ease-out infinite var(--d1, 0s); }
+  .globe-pulse-dot i  { animation: gpulse 2.4s ease-out infinite var(--d2, 0.9s); }
+  @keyframes gpulse {
+    0%   { transform: scale(0.25); opacity: 0.85; }
+    100% { transform: scale(1.9);  opacity: 0; }
+  }
+  @media (max-width: 760px) {
+    .pricing-layout { flex-direction: column; align-items: center; }
+    .pricing-globe-wrap { width: 320px; }
+    #pricing-globe { width: 320px; height: 320px; }
+  }
+  .price-tag {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 3.5rem;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .price-period { font-size: 0.8rem; color: rgba(255,255,255,0.35); letter-spacing: 0.05em; }
+  .price-anchor {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.65;
+    margin: 20px 0 28px;
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+  }
+  .feature-list { list-style: none; margin-bottom: 32px; }
+  .feature-list li {
+    font-size: 0.855rem;
+    color: rgba(255,255,255,0.6);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .feature-list li::before {
+    content: '—';
+    color: rgba(255,255,255,0.25);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .price-note {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    position: relative;
+    overflow: hidden;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .cta-inner {
+    position: relative;
+    z-index: 5;
+    padding: 100px 24px;
+    max-width: 700px;
+  }
+  .cta-heading {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 0.88;
+    letter-spacing: -2px;
+    color: #fff;
+    margin-bottom: 24px;
+    text-wrap: balance;
+  }
+  .cta-dotted-surface {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  }
+  .cta-dotted-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(ellipse 45% 28% at 50% 58%, rgba(255,255,255,0.12) 0%, rgba(120,150,255,0.05) 36%, transparent 70%);
+    animation: cta-glow-breathe 7s ease-in-out infinite;
+  }
+  @keyframes cta-glow-breathe {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0.95; transform: scale(1.02); }
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+  .footer-brand img {
+    display: block;
+    width: clamp(128px, 16vw, 196px);
+    height: auto;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 10px rgba(0,0,0,0.35));
+  }
+  .footer-tagline {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.26);
+    letter-spacing: 0.04em;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+  .footer-links a:hover { color: rgba(255,255,255,0.6); }
+
+  /* ANIMATE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .animate-in { animation: fadeUp 0.9s ease forwards; }
+  .delay-1 { animation-delay: 0.15s; opacity: 0; }
+  .delay-2 { animation-delay: 0.35s; opacity: 0; }
+  .delay-3 { animation-delay: 0.55s; opacity: 0; }
+  .delay-4 { animation-delay: 0.75s; opacity: 0; }
+
+  /* WORLD MAP placeholder */
+  .map-section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; text-align: center; }
+  .map-placeholder {
+    width: 100%;
+    max-width: 900px;
+    margin: 48px auto 0;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* HOW IT WORKS */
+  .how-bg {
+    background: radial-gradient(ellipse 120% 80% at 50% 50%, #06060f 0%, #000 100%);
+  }
+  .how-body {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.85;
+    max-width: 640px;
+    margin: 24px auto 0;
+    font-weight: 300;
+    text-align: left;
+  }
+  .how-body p { margin-bottom: 18px; }
+
+  .nav-links { display: none; }
+  @media (min-width: 900px) { .nav-links { display: flex !important; } }
+  .nav-link {
+    padding: 7px 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    border-radius: 9999px;
+    font-family: 'Barlow', sans-serif;
+    letter-spacing: 0.02em;
+    transition: color 0.2s, background 0.2s;
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  @media (max-width: 640px) {
+    .navbar { padding: 10px 16px; top: 12px; }
+    .nav-logo img { width: 128px; }
+    .hero-logo { width: 150px; margin-bottom: 16px; }
+    footer {
+      margin: 0 12px 12px;
+      padding: 20px 16px 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      background: rgba(11,11,20,0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .footer-brand img { width: 138px; }
+    .footer-tagline {
+      max-width: 280px;
+      line-height: 1.55;
+      letter-spacing: 0.03em;
+    }
+    .footer-links {
+      width: 100%;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-links a { font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <img src="assets/nt-logo-v1-horizontal.svg" alt="NeuroTemple">
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+
+    <button class="nav-cta">Begin the Practice</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="position:relative;overflow:hidden;background:#000">
+  <!-- Background layer: video + all overlays -->
+  <div style="position:absolute;inset:0;z-index:0;pointer-events:none">
+    <div id="hero-bg-fallback" style="position:absolute;left:0;top:0;width:100%;height:100%;background-image:url('/Users/val/Documents/NT Landing Eng/neuro-temple-landing-eng/project/bg_new3.jpg');background-size:cover;background-position:center 40%;opacity:1"></div>
+    <video id="hero-bg-video" autoplay loop muted playsinline
+      style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:1"
+      poster="/Users/val/Documents/NT Landing Eng/neuro-temple-landing-eng/project/bg_new3.jpg">
+    </video>
+    <!-- Radial vignette -->
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.92) 78%, #000 100%)"></div>
+    <!-- Dark overlay behind hero text -->
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 50% 30%, rgba(0,0,0,0.85) 0%, transparent 70%)"></div>
+    <!-- Top fade -->
+    <div style="position:absolute;top:0;left:0;right:0;height:180px;background:linear-gradient(to bottom,#000 0%,transparent 100%)"></div>
+    <!-- Bottom fade -->
+    <div style="position:absolute;bottom:0;left:0;right:0;height:260px;background:linear-gradient(to top,#000 0%,transparent 100%)"></div>
+    <!-- Left/right fade -->
+    <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,0.7) 0%,transparent 18%,transparent 82%,rgba(0,0,0,0.7) 100%)"></div>
+  </div>
+
+  <!-- Content layer -->
+  <div style="position:relative;z-index:1">
+    <section id="neurosoundhealing" class="hero" style="background:transparent;min-height:100vh">
+      <div class="hero-glow"></div>
+      <div class="grain-overlay" style="opacity:0.4"></div>
+      <div class="hero-content">
+        <img class="hero-logo animate-in" style="animation-delay:0s" src="assets/nt-logo-v1.svg" alt="NeuroTemple logo">
+        <div class="badge liquid-glass animate-in" style="animation-delay:0s">NeuroSoundHealing</div>
+        <h1 class="animate-in delay-1">For people who've outgrown<br>meditation apps.</h1>
+        <h2 class="animate-in delay-2">The ancient art of Tibetan monks,<br>engineered for the modern mind.</h2>
+        <p class="hero-sub animate-in delay-3">Live transmissions. A growing library of recorded sessions.<br>Lossless studio sound. A practice of self-liberation. Not a playlist.</p>
+        <div class="btn-group animate-in delay-4">
+          <button class="btn-primary btn-neon">Begin the Practice</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="experience" style="background:transparent">
+      <div style="text-align:center;margin-bottom:8px">
+        <span class="badge liquid-glass" style="display:inline-flex">The Experience</span>
+      </div>
+      <h2 class="section-heading" style="text-align:center">What happens when you press play.</h2>
+      <div class="exp-grid">
+        <div class="exp-card liquid-glass">
+          <div class="exp-card-num">I</div>
+          <div class="exp-card-title">The Noise Drops</div>
+          <p class="exp-card-body">Not suppressed. Released. Within minutes, the internal static that follows you through the day begins to clear.</p>
+        </div>
+        <div class="exp-card liquid-glass">
+          <div class="exp-card-num">II</div>
+          <div class="exp-card-title">Emotions Move Through</div>
+          <p class="exp-card-body">Things you've been carrying surface. And then pass. No analysis required. No technique. Just space for what's already there.</p>
+        </div>
+        <div class="exp-card liquid-glass">
+          <div class="exp-card-num">III</div>
+          <div class="exp-card-title">Stillness Without Trying</div>
+          <p class="exp-card-body">A depth of quiet that doesn't ask anything of you. Your body settles first. Your mind follows.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<span id="how-it-works"></span>
+<!-- HOW IT WORKS — video section -->
+<section class="section-video" style="background:#000;padding:0">
+  <div style="position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% 50%,#06060f 0%,#000 100%)">
+    <div class="fade-top"></div>
+    <div class="section-inner">
+      <span class="badge liquid-glass" style="display:inline-flex;margin-bottom:28px">How It Works</span>
+      <h2 class="section-heading">Centuries of practice.<br>Decades of engineering.</h2>
+      <div class="how-body">
+        <p>Sound healing goes back thousands of years. Tibetan monks developed precise acoustic methods to guide consciousness into states of deep stillness. The science behind why it works has only recently started to catch up.</p>
+        <p>Binaural beats are created when two slightly different audio frequencies play simultaneously — one in each ear. The brain responds by synchronizing to the gap between them. At 6 Hz, that synchronization corresponds to a theta state: the kind of deep focus and meditative quiet that usually takes years of consistent practice to reach.</p>
+        <p>NeuroTemple layers binaural architecture on top of Dolby Atmos spatial audio and Lake Baikal field recordings, delivered at full lossless resolution. There is nothing to learn, nothing to try. Your nervous system recognizes what it hears.</p>
+      </div>
+      <div style="margin-top:36px">
+        <button class="btn-primary btn-neon">Begin the Practice</button>
+      </div>
+    </div>
+    <div class="fade-bottom"></div>
+  </div>
+</section>
+
+<!-- ENGINEERING STATS -->
+<section id="architecture" style="padding:100px 24px;max-width:1100px;margin:0 auto">
+  <div style="text-align:center">
+    <span class="badge liquid-glass" style="display:inline-flex;margin-bottom:28px">Architecture</span>
+    <h2 class="section-heading">The architecture behind every session.</h2>
+  </div>
+
+  <div class="arch-bento-grid">
+    <article class="arch-bento-card arch-bento-card--span-2 is-active">
+      <div class="arch-bento-pattern"></div>
+      <div class="arch-bento-body">
+        <div class="arch-bento-top">
+          <div class="arch-bento-icon">◉</div>
+          <span class="arch-bento-status">Live</span>
+        </div>
+        <h3 class="arch-bento-title">Theta Synchronization Engine <span class="arch-bento-meta">v2.4.1</span></h3>
+        <p class="arch-bento-desc">Real-time entrainment around a 6.0 Hz target window with adaptive phase correction. Built to stabilize focus depth without overdriving the nervous system.</p>
+        <div class="arch-bento-bottom">
+          <div class="arch-bento-tags">
+            <span class="arch-bento-tag">#Binaural</span>
+            <span class="arch-bento-tag">#NeuralSync</span>
+            <span class="arch-bento-tag">#AI Assist</span>
+          </div>
+          <span class="arch-bento-cta">Explore →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="arch-bento-card">
+      <div class="arch-bento-pattern"></div>
+      <div class="arch-bento-body">
+        <div class="arch-bento-top">
+          <div class="arch-bento-icon">✓</div>
+          <span class="arch-bento-status">Updated</span>
+        </div>
+        <h3 class="arch-bento-title">Session Orchestrator <span class="arch-bento-meta">84 flows</span></h3>
+        <p class="arch-bento-desc">Automated routing across live and recorded sessions with priority balancing by listener state and session intent.</p>
+        <div class="arch-bento-bottom">
+          <div class="arch-bento-tags">
+            <span class="arch-bento-tag">#Automation</span>
+            <span class="arch-bento-tag">#Flow</span>
+          </div>
+          <span class="arch-bento-cta">Explore →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="arch-bento-card arch-bento-card--span-2">
+      <div class="arch-bento-pattern"></div>
+      <div class="arch-bento-body">
+        <div class="arch-bento-top">
+          <div class="arch-bento-icon">▶</div>
+          <span class="arch-bento-status">Lossless</span>
+        </div>
+        <h3 class="arch-bento-title">Media Core <span class="arch-bento-meta">12GB active</span></h3>
+        <p class="arch-bento-desc">Cloud-native session library processed for full-resolution playback. Zero compression path from archive to listener output.</p>
+        <div class="arch-bento-bottom">
+          <div class="arch-bento-tags">
+            <span class="arch-bento-tag">#Storage</span>
+            <span class="arch-bento-tag">#CDN</span>
+            <span class="arch-bento-tag">#Atmos</span>
+          </div>
+          <span class="arch-bento-cta">Explore →</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="arch-bento-card">
+      <div class="arch-bento-pattern"></div>
+      <div class="arch-bento-body">
+        <div class="arch-bento-top">
+          <div class="arch-bento-icon">◎</div>
+          <span class="arch-bento-status">Beta</span>
+        </div>
+        <h3 class="arch-bento-title">Global Delivery Mesh <span class="arch-bento-meta">6 regions</span></h3>
+        <p class="arch-bento-desc">Multi-region delivery with edge acceleration for low-latency initiation and stable immersive playback worldwide.</p>
+        <div class="arch-bento-bottom">
+          <div class="arch-bento-tags">
+            <span class="arch-bento-tag">#Infra</span>
+            <span class="arch-bento-tag">#Edge</span>
+          </div>
+          <span class="arch-bento-cta">Explore →</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+</section>
+
+<!-- LOGO CLOUD -->
+<section style="padding:72px 0 80px;text-align:center;position:relative">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px;position:relative">
+    <div aria-hidden="true" style="pointer-events:none;position:absolute;left:50%;top:-60%;transform:translateX(-50%);width:100vmin;height:100vmin;border-radius:50%;background:radial-gradient(ellipse at center,rgba(167,139,250,0.07) 0%,transparent 60%);filter:blur(30px);z-index:0"></div>
+    <div style="position:relative;z-index:1;margin:28px auto;height:1px;max-width:400px;background:rgba(255,255,255,0.13);-webkit-mask-image:linear-gradient(to right,transparent,black,transparent);mask-image:linear-gradient(to right,transparent,black,transparent)"></div>
+  </div>
+
+  <div id="logo-cloud-outer" style="overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,black 14%,black 86%,transparent);mask-image:linear-gradient(to right,transparent,black 14%,black 86%,transparent);padding:14px 0">
+    <div id="logo-cloud-track" style="display:flex;align-items:center;gap:72px;width:max-content;will-change:transform;animation:logo-cloud-scroll 35s linear infinite;animation-play-state:paused"></div>
+  </div>
+
+  <div style="max-width:900px;margin:28px auto 0;padding:0 24px">
+    <div style="height:1px;background:rgba(255,255,255,0.13);-webkit-mask-image:linear-gradient(to right,transparent,black,transparent);mask-image:linear-gradient(to right,transparent,black,transparent)"></div>
+  </div>
+</section>
+
+<style>
+@keyframes logo-cloud-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--logo-scroll-dist, -600px)); }
+}
+</style>
+
+<script>
+(function () {
+  var SETS = 8;
+  var logos = [
+    { src: 'logos/ascap.svg',  alt: 'ASCAP',                    h: 34 },
+    { src: 'logos/loc.svg',    alt: 'U.S. Library of Congress', h: 26 },
+    { src: 'logos/dolby.svg',  alt: 'Dolby Atmos',              h: 30 },
+    { src: 'logos/un.svg',     alt: 'NeuroTemple',              h: 30 },
+  ];
+
+  var track = document.getElementById('logo-cloud-track');
+  var outer = document.getElementById('logo-cloud-outer');
+  if (!track || !outer) return;
+
+  function makeSet() {
+    logos.forEach(function (logo) {
+      var img = document.createElement('img');
+      img.src  = logo.src;
+      img.alt  = logo.alt;
+      img.style.cssText = 'height:' + logo.h + 'px;width:auto;opacity:0.5;filter:brightness(10) saturate(0);flex-shrink:0;display:block;transition:opacity 0.3s';
+      img.addEventListener('mouseenter', function () { this.style.opacity = '0.85'; });
+      img.addEventListener('mouseleave', function () { this.style.opacity = '0.5'; });
+      track.appendChild(img);
+    });
+  }
+
+  for (var i = 0; i < SETS; i++) makeSet();
+
+  // After layout: measure one set width, set CSS var, start animation
+  requestAnimationFrame(function () {
+    var setWidth = track.scrollWidth / SETS;
+    document.documentElement.style.setProperty('--logo-scroll-dist', '-' + setWidth + 'px');
+    track.style.animationPlayState = 'running';
+  });
+
+  outer.addEventListener('mouseenter', function () { track.style.animationDuration = '100s'; });
+  outer.addEventListener('mouseleave', function () { track.style.animationDuration = '35s'; });
+})();
+</script>
+
+
+<!-- ARCHITECTS -->
+<section id="creators" class="architects">
+  <div style="text-align:center">
+    <span class="badge liquid-glass" style="display:inline-flex;margin-bottom:28px">The Creators</span>
+
+  </div>
+  <div class="arch-grid">
+    <div class="arch-card liquid-glass">
+      <img src="uploads/Anastasiya.png" alt="Anastasia" class="arch-photo" style="width:100%;height:320px;object-fit:cover;object-position:center top;display:block;filter:grayscale(15%) contrast(1.05)" />
+      <div class="arch-info">
+        <div class="arch-role">The Transmission</div>
+        <div class="arch-name">Anastasia</div>
+        <p class="arch-bio">Over 15 years of rigorous practice within closed Tibetan traditions. Her work is built on one principle: that consciousness can liberate itself when the right conditions are created. Not guided. Not instructed. Released.<br><br>Her transmissions carry something that cannot be replicated by algorithm. A lineage passed directly, from teacher to student, long before wellness became an industry.</p>
+      </div>
+    </div>
+    <div class="arch-card liquid-glass">
+      <img src="uploads/Ruslan.png" alt="Ruslan Bozhok" class="arch-photo" style="width:100%;height:320px;object-fit:cover;object-position:center top;display:block;filter:grayscale(15%) contrast(1.05)" />
+      <div class="arch-info">
+        <div class="arch-role">The Audio Architect</div>
+        <div class="arch-name">Ruslan Bozhok</div>
+        <p class="arch-bio">25+ years as a professional sound engineer and composer. His field recordings from Lake Baikal, begun in 2006, form the sonic foundation of every session.<br><br>Works archived in the U.S. Library of Congress. Registered with ASCAP. His proprietary lossless audio engine ensures every frequency reaches you exactly as intended — with zero compression and zero data loss.<br><br>Every NeuroTemple session runs through physical analog hardware built and refined over three decades. No AI-generated sound. No shortcuts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials">
+  <div style="text-align:center">
+    <span class="badge liquid-glass" style="display:inline-flex;margin-bottom:28px">What They Say</span>
+    <h2 class="section-heading">From people who've<br>been where you are.</h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card liquid-glass">
+      <p class="test-quote">"I've had Calm and Headspace on my phone for years. I used them for about a week combined. I used NeuroTemple the night I signed up and slept through my alarm for the first time in months."</p>
+      <div class="test-author">— Sarah, Canada</div>
+    </div>
+    <div class="test-card liquid-glass">
+      <p class="test-quote">"I came for the binaural architecture and the lossless audio because those things are real and measurable. What I didn't expect was how quickly it started affecting my sleep and focus."</p>
+      <div class="test-author">— Marcus, Germany</div>
+    </div>
+    <div class="test-card liquid-glass">
+      <p class="test-quote">"I've been meditating seriously for eight years. Teachers, retreats, everything. NeuroTemple is the only digital tool I've found that doesn't feel like a compromise."</p>
+      <div class="test-author">— Yuki, Japan</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="full-access" class="pricing-section">
+  <span class="badge liquid-glass" style="display:inline-flex;margin-bottom:28px">Full Access</span>
+  <h2 class="section-heading" style="text-align:center">One plan.<br>No ceiling.</h2>
+
+  <div class="pricing-layout">
+    <div class="pricing-glow-wrap">
+    <div class="pricing-card liquid-glass">
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+        <span class="price-tag">$49</span>
+        <span class="price-period">/ month</span>
+      </div>
+      <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:20px;font-weight:500">Private Membership</div>
+      <p class="price-anchor">A single session with a private practitioner costs $150 or more. NeuroTemple is $49 a month. Unlimited access. No ceiling on how deep you go.</p>
+      <ul class="feature-list">
+        <li>Immediate access to 15+ recorded sessions — on demand, any time</li>
+        <li>Studio-grade lossless audio in full spatial resolution</li>
+        <li>Sessions released on a natural cycle aligned with lunar rhythms</li>
+        <li>Live transmissions streamed in real time</li>
+        <li>7-day risk-free access</li>
+
+      </ul>
+      <button class="btn-primary btn-neon" style="width:100%;display:block;text-align:center;padding:16px">Begin the Practice</button>
+      <p class="price-note">Start today. If it's not the deepest session you've experienced, cancel in one click.</p>
+    </div>
+    </div>
+
+    <div class="pricing-globe-wrap">
+      <canvas id="pricing-globe"></canvas>
+      <div class="globe-pulse-dot" id="dot-gm1" style="--d1:0s;--d2:0.9s;position-anchor:--cobe-gm1;left:anchor(center);top:anchor(center)"><em></em><i></i><span></span></div>
+      <div class="globe-pulse-dot" id="dot-gm2" style="--d1:0.8s;--d2:1.7s;position-anchor:--cobe-gm2;left:anchor(center);top:anchor(center)"><em></em><i></i><span></span></div>
+      <div class="globe-pulse-dot" id="dot-gm3" style="--d1:1.5s;--d2:2.4s;position-anchor:--cobe-gm3;left:anchor(center);top:anchor(center)"><em></em><i></i><span></span></div>
+      <div class="globe-pulse-dot" id="dot-gm4" style="--d1:0.4s;--d2:1.3s;position-anchor:--cobe-gm4;left:anchor(center);top:anchor(center)"><em></em><i></i><span></span></div>
+      <div style="text-align:center;width:100%">
+        <div class="globe-divider">
+          <span class="globe-divider-line"></span>
+          <span class="globe-divider-dot"></span>
+          <span class="globe-divider-line"></span>
+        </div>
+        <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:2.6rem;line-height:1;color:#fff;letter-spacing:-0.02em">63</div>
+        <div style="font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.32);margin-top:10px;font-weight:400;line-height:1.6">people in a shared flow of practice</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 100% 80% at 50% 60%,#060712 0%,#000 100%)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.72) 34%, rgba(0,0,0,0.34) 55%, rgba(0,0,0,0.08) 100%);pointer-events:none;z-index:1"></div>
+  <canvas id="cta-dotted-surface" class="cta-dotted-surface"></canvas>
+  <div class="cta-dotted-glow"></div>
+  <div class="grain-overlay"></div>
+  <div style="position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(80,60,180,0.1) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;animation:pulse-glow 6s ease-in-out infinite"></div>
+  <div class="fade-top"></div>
+  <div class="cta-inner">
+    <h2 class="cta-heading">Your practice<br>starts here.</h2>
+    <p class="section-body" style="margin:20px auto 36px">No commitment, no pressure. Book a free session. See what lossless sound healing can do for a mind that's ready.</p>
+    <div class="btn-group">
+      <button class="btn-primary btn-neon">Begin the Practice</button>
+
+    </div>
+  </div>
+  <div class="fade-bottom" style="height:120px"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <img src="assets/nt-logo-v1-horizontal.svg" alt="NeuroTemple">
+  </div>
+  <div class="footer-tagline">Sound healing for people who take it seriously.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<!-- TWEAKS PANEL -->
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentGlow": "rgba(100,80,200,0.12)",
+  "glassOpacity": "0.09",
+  "headingTracking": "-0.5px"
+}/*EDITMODE-END*/;
+
+(function() {
+  let panel;
+
+  function applyTweaks(t) {
+    document.documentElement.style.setProperty('--glow-color', t.accentGlow);
+    document.querySelectorAll('.hero-glow, [style*="rgba(80,60,180"]').forEach(el => {
+      el.style.background = 'radial-gradient(circle, ' + t.accentGlow + ' 0%, transparent 70%)';
+    });
+    document.querySelectorAll('.liquid-glass:not(.arch-card)').forEach(el => {
+      el.style.background = 'rgba(255,255,255,' + t.glassOpacity + ')';
+    });
+    document.querySelectorAll('.section-heading, .cta-heading, .hero h1').forEach(el => {
+      el.style.letterSpacing = t.headingTracking;
+    });
+  }
+
+  function buildPanel() {
+    if (panel) return;
+    panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;padding:20px;border-radius:16px;min-width:260px;font-family:Barlow,sans-serif;display:none;background:rgba(10,10,20,0.95);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(20px)';
+    panel.innerHTML = `
+      <div style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px;font-weight:500">Tweaks</div>
+      <label style="display:block;margin-bottom:14px">
+        <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px">Glow Color</span>
+        <select id="tw-glow" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:8px;padding:6px 10px;font-family:Barlow,sans-serif;font-size:0.8rem">
+          <option value="rgba(100,80,200,0.12)">Purple (default)</option>
+          <option value="rgba(80,160,200,0.12)">Blue</option>
+          <option value="rgba(200,100,80,0.1)">Ember</option>
+          <option value="rgba(80,200,140,0.1)">Jade</option>
+        </select>
+      </label>
+      <label style="display:block;margin-bottom:14px">
+        <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px">Glass Opacity</span>
+        <input type="range" id="tw-opacity" min="0.02" max="0.15" step="0.01" value="${TWEAK_DEFAULTS.glassOpacity}" style="width:100%;accent-color:#a78bfa">
+      </label>
+      <label style="display:block">
+        <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px">Heading Tracking</span>
+        <select id="tw-tracking" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:8px;padding:6px 10px;font-family:Barlow,sans-serif;font-size:0.8rem">
+          <option value="-3px">Tight</option>
+          <option value="-2px" selected>Default</option>
+          <option value="-0.5px">Open</option>
+        </select>
+      </label>
+    `;
+    document.body.appendChild(panel);
+
+    panel.querySelector('#tw-glow').addEventListener('change', function() {
+      TWEAK_DEFAULTS.accentGlow = this.value;
+      applyTweaks(TWEAK_DEFAULTS);
+      send();
+    });
+    panel.querySelector('#tw-opacity').addEventListener('input', function() {
+      TWEAK_DEFAULTS.glassOpacity = this.value;
+      applyTweaks(TWEAK_DEFAULTS);
+      send();
+    });
+    panel.querySelector('#tw-tracking').addEventListener('change', function() {
+      TWEAK_DEFAULTS.headingTracking = this.value;
+      applyTweaks(TWEAK_DEFAULTS);
+      send();
+    });
+  }
+
+  function send() {
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits: Object.assign({}, TWEAK_DEFAULTS)}, '*');
+  }
+
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === '__activate_edit_mode') { buildPanel(); panel.style.display = 'block'; }
+    if (e.data && e.data.type === '__deactivate_edit_mode' && panel) panel.style.display = 'none';
+  });
+
+  window.parent.postMessage({type: '__edit_mode_available'}, '*');
+  applyTweaks(TWEAK_DEFAULTS);
+})();
+</script>
+
+<!-- Scroll intersection animations -->
+<script>
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '';
+      e.target.classList.add('animate-in');
+      io.unobserve(e.target);
+    }
+  });
+}, {threshold: 0.1});
+
+document.querySelectorAll('.exp-card, .arch-card, .test-card, .stat-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+  io.observe(el);
+});
+
+const scrollObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, {threshold: 0.1});
+
+document.querySelectorAll('.exp-card, .arch-card, .test-card, .stat-item').forEach(el => {
+  scrollObserver.observe(el);
+});
+</script>
+
+
+<script>
+// Sparkles canvas for logo strip
+(function() {
+  const canvas = document.getElementById('sparkles-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let W, H, raf;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function createParticle() {
+    return {
+      x: rand(0, W), y: rand(0, H * 0.8),
+      r: rand(0.4, 1.6),
+      o: rand(0.05, 0.5),
+      speed: rand(0.003, 0.01),
+      phase: rand(0, Math.PI * 2)
+    };
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({length: 160}, createParticle);
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      const opacity = p.o * (0.5 + 0.5 * Math.sin(t * p.speed * 60 + p.phase));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${opacity})`;
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); });
+  init();
+  raf = requestAnimationFrame(draw);
+
+  document.querySelectorAll('.logo-item').forEach(el => {
+    el.addEventListener('mouseenter', () => el.style.opacity = '0.95');
+    el.addEventListener('mouseleave', () => el.style.opacity = '0.55');
+  });
+})();
+</script>
+
+<script type="module">
+(async function() {
+  const canvas = document.getElementById('pricing-globe');
+  if (!canvas) return;
+
+  const SIZE = canvas.parentElement.offsetWidth || 320;
+  const DPR  = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width  = SIZE + 'px';
+  canvas.style.height = SIZE + 'px';
+  canvas.style.transition = 'opacity 1.2s ease';
+
+  const SPEED = 0.002;
+  const THETA = 0.28;
+  let phi = 0;
+
+  const DOT_IDS = ['gm1', 'gm2', 'gm3', 'gm4'];
+
+  const { default: createGlobe } = await import('https://esm.sh/cobe');
+
+  const globe = createGlobe(canvas, {
+    devicePixelRatio: DPR,
+    width:  SIZE,
+    height: SIZE,
+    phi: 0,
+    theta: THETA,
+    dark: 1,
+    diffuse: 1.5,
+    mapSamples: 16000,
+    mapBrightness: 10,
+    baseColor: [0.5, 0.5, 0.5],
+    markerColor: [1, 1, 1],
+    glowColor: [0.05, 0.05, 0.05],
+    markers: [
+      { location: [ 51.51,  -0.13], size: 0.03, id: 'gm1' },  // London
+      { location: [ 40.71, -74.01], size: 0.03, id: 'gm2' },  // New York
+      { location: [ 35.68, 139.65], size: 0.03, id: 'gm3' },  // Tokyo
+      { location: [-33.87, 151.21], size: 0.03, id: 'gm4' },  // Sydney
+    ],
+    opacity: 0.9,
+  });
+
+  // cobe sets --cobe-visible-{id} in :root when marker faces viewer
+  const rootStyle = document.documentElement.style;
+  function syncVisibility() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const id of DOT_IDS) {
+      const dot = document.getElementById('dot-' + id);
+      if (!dot) continue;
+      dot.style.opacity = cs.getPropertyValue('--cobe-visible-' + id).trim() ? '1' : '0';
+    }
+  }
+
+  let animId;
+  function animate() {
+    phi += SPEED;
+    globe.update({ phi, theta: THETA });
+    syncVisibility();
+    animId = requestAnimationFrame(animate);
+  }
+  animate();
+  setTimeout(() => { canvas.style.opacity = '1'; }, 80);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(animId); animId = null; }
+    else if (!animId) animate();
+  });
+})();
+</script>
+
+<script type="module">
+import { animate, inView, stagger } from 'https://esm.sh/motion@11';
+
+// Универсальный fade-up при появлении в viewport
+function revealOnScroll(selector, options = {}) {
+  const els = document.querySelectorAll(selector);
+  if (!els.length) return;
+  els.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(32px)';
+  });
+  inView(selector, ({ target }) => {
+    animate(
+      target,
+      { opacity: [0, 1], y: [32, 0] },
+      { duration: 0.7, easing: [0.25, 0.1, 0.25, 1], ...options }
+    );
+  }, { amount: 0.25 });
+}
+
+// Stagger для групп элементов
+function revealGroup(selector, { delay = 0, staggerDelay = 0.12 } = {}) {
+  const els = document.querySelectorAll(selector);
+  if (!els.length) return;
+  els.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+  });
+  inView(selector, () => {
+    animate(
+      selector,
+      { opacity: [0, 1], y: [28, 0] },
+      { duration: 0.65, delay: stagger(staggerDelay, { start: delay }), easing: [0.25, 0.1, 0.25, 1] }
+    );
+  }, { amount: 0.15 });
+}
+
+// Section headings
+revealOnScroll('.section-heading');
+
+// Experience cards
+revealGroup('.exp-card', { staggerDelay: 0.14 });
+
+// Architecture bento cards
+revealGroup('.arch-bento-card', { staggerDelay: 0.1 });
+
+// Architecture section heading + body text
+revealOnScroll('#architecture .section-body');
+revealOnScroll('#architecture .section-sub');
+
+// How it works inner content
+revealOnScroll('.how-body');
+
+// Architects
+revealGroup('.arch-card', { staggerDelay: 0.16 });
+
+// Testimonials
+revealGroup('.test-card', { staggerDelay: 0.13 });
+
+// Pricing card
+revealOnScroll('.pricing-glow-wrap', { duration: 0.8 });
+revealOnScroll('.pricing-globe-wrap', { duration: 0.8, delay: 0.2 });
+
+// CTA section
+revealOnScroll('.cta-section .section-heading', { duration: 0.9 });
+revealOnScroll('.cta-section .cta-sub', { duration: 0.8, delay: 0.15 });
+revealOnScroll('.cta-section .cta-btn-wrap', { duration: 0.7, delay: 0.3 });
+
+// Logo cloud section heading only (outer has its own animation)
+revealOnScroll('#logo-cloud-outer + div > div', { duration: 0.7, delay: 0.05 });
+
+// Mobile navbar: hide on scroll down, show on scroll up
+(function() {
+  var nav = document.querySelector('.navbar');
+  if (!nav) return;
+
+  var lastY = window.scrollY || 0;
+  var ticking = false;
+  var threshold = 12;
+  var topSafe = 24;
+
+  function isMobile() {
+    return window.matchMedia('(max-width: 760px)').matches;
+  }
+
+  function updateNav() {
+    var y = window.scrollY || 0;
+    var delta = y - lastY;
+
+    if (!isMobile()) {
+      nav.classList.remove('nav-hidden');
+      lastY = y;
+      ticking = false;
+      return;
+    }
+
+    if (y <= topSafe) {
+      nav.classList.remove('nav-hidden');
+      lastY = y;
+      ticking = false;
+      return;
+    }
+
+    if (Math.abs(delta) >= threshold) {
+      if (delta > 0) nav.classList.add('nav-hidden');
+      else nav.classList.remove('nav-hidden');
+      lastY = y;
+    }
+
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(updateNav);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', function() {
+    if (!isMobile()) nav.classList.remove('nav-hidden');
+  });
+})();
+
+// Hero background video with image fallback until fully loaded
+(function() {
+  var video = document.getElementById('hero-bg-video');
+  var fallback = document.getElementById('hero-bg-fallback');
+  if (!video) return;
+  var src = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260307_083826_e938b29f-a43a-41ec-a153-3d4730578ab8.mp4';
+
+  if (fallback) {
+    fallback.style.display = 'block';
+  }
+
+  video.addEventListener('canplaythrough', function() {
+    if (fallback) fallback.style.display = 'none';
+  }, { once: true });
+
+  video.src = src;
+  var playPromise = video.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(function() {});
+  }
+})();
+
+// CTA dotted surface (wave dots)
+(function() {
+  var canvas = document.getElementById('cta-dotted-surface');
+  var section = document.querySelector('.cta-section');
+  if (!canvas || !section) return;
+
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var rafId = null;
+  var t = 0;
+
+  function resize() {
+    var rect = section.getBoundingClientRect();
+    var w = Math.max(320, Math.floor(rect.width));
+    var h = Math.max(420, Math.floor(rect.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    var w = canvas.width / dpr;
+    var h = canvas.height / dpr;
+    ctx.clearRect(0, 0, w, h);
+
+    var horizonY = h * 0.48;
+    var cameraZ = 250;
+    var depth = 1800;
+    var cols = w < 700 ? 32 : 46;
+    var rows = w < 700 ? 26 : 32;
+    var halfSpanX = w < 700 ? 780 : 1200;
+    var stepX = (halfSpanX * 2) / cols;
+    var stepZ = depth / rows;
+    var focal = w * 0.82;
+    var centerX = w * 0.5;
+
+    for (var rz = 0; rz < rows; rz++) {
+      var z = rz * stepZ + 40;
+      var p = focal / (z + cameraZ);
+    var yWorldBase = 235;
+
+      for (var cx = -cols / 2; cx <= cols / 2; cx++) {
+        var x = cx * stepX;
+        var envelope = 0.78 + 0.22 * Math.sin(t * 0.38);
+        var carrier = Math.sin((z * 0.024) - (t * 1.15));
+        var sideband = Math.sin((z * 0.015) - (t * 0.82) + (x * 0.006));
+        var ripple = Math.sin((x * 0.013) + (z * 0.008) - (t * 0.65));
+        var wave = (carrier * 10 + sideband * 6) * envelope + ripple * 2.6;
+        var yWorld = yWorldBase + wave;
+
+        var sx = centerX + x * p;
+        var sy = horizonY + yWorld * p;
+
+        if (sy < horizonY - 4 || sy > h + 24) continue;
+        if (sx < -20 || sx > w + 20) continue;
+
+        var near = 1 - (z / depth);
+        var alpha = 0.05 + near * 0.16;
+        var r = Math.max(0.45, 0.35 + near * 1.1);
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(240,245,255,' + alpha.toFixed(3) + ')';
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    t += 0.008;
+    rafId = requestAnimationFrame(draw);
+  }
+
+  function onVisibility() {
+    if (document.hidden) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!rafId) {
+      draw();
+    }
+  }
+
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', onVisibility);
+})();
+</script>
+</body>
+</html>
